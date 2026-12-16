@@ -136,7 +136,7 @@ class _MemoryGuideInteractiveMapState extends State<MemoryGuideInteractiveMap> {
     final scale = math.pow(2.0, _zoom).toDouble() * 256.0;
     // World pixels to lat/lon delta
     final dLon = -(details.delta.dx / scale) * 360.0;
-    
+
     // Web mercator lat derivative approximation
     final latRad = _centerLat * math.pi / 180.0;
     final dLat = (details.delta.dy / scale) * 360.0 * math.cos(latRad);
@@ -589,8 +589,10 @@ class _OsmTileLayer extends StatelessWidget {
         final left = halfW + (tx * tileSize - centerWorld.dx);
         final top = halfH + (ty * tileSize - centerWorld.dy);
 
-        final url = 'https://tile.openstreetmap.org/$z/$wrappedTx/$ty.png';
-        final fallbackUrl = 'https://basemaps.cartocdn.com/rastertiles/voyager/$z/$wrappedTx/$ty.png';
+        final subdomains = ['a', 'b', 'c'];
+        final sub = subdomains[(tx.abs() + ty.abs()) % 3];
+        final url = 'https://tile.openstreetmap.de/$z/$wrappedTx/$ty.png';
+        final fallbackUrl = 'https://$sub.tile.openstreetmap.fr/osmfr/$z/$wrappedTx/$ty.png';
 
         tileWidgets.add(
           Positioned(
@@ -600,10 +602,16 @@ class _OsmTileLayer extends StatelessWidget {
             height: tileSize,
             child: Image.network(
               url,
+              headers: const {
+                'User-Agent': 'WingPatientApp/1.0 (com.example.patient_app)',
+              },
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Image.network(
                   fallbackUrl,
+                  headers: const {
+                    'User-Agent': 'WingPatientApp/1.0 (com.example.patient_app)',
+                  },
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(

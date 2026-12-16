@@ -61,11 +61,23 @@ class ApiLocationUploader implements LocationUploader {
       }
 
       final headers = {'Authorization': 'Bearer $token'};
-      await apiClient.post(
-        '/patients/$resolvedPatientId/locations',
-        fix.toApiJson(),
-        headers: headers,
-      );
+      Object? lastError;
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await apiClient.post(
+            '/patients/$resolvedPatientId/locations',
+            fix.toApiJson(),
+            headers: headers,
+          );
+          return;
+        } catch (e) {
+          lastError = e;
+          if (attempt < 3) {
+            await Future<void>.delayed(Duration(milliseconds: 500 * attempt));
+          }
+        }
+      }
+      debugPrint('[ApiLocationUploader] Location upload failed after 3 attempts: $lastError');
     } catch (e) {
       // Network/server errors are logged and swallowed so UI state & tracking never crash
       debugPrint('[ApiLocationUploader] Failed to upload location: $e');

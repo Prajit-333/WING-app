@@ -582,8 +582,10 @@ class _OsmTileLayer extends StatelessWidget {
         final left = halfW + (tx * tileSize - centerWorld.dx);
         final top = halfH + (ty * tileSize - centerWorld.dy);
 
-        final url = 'https://tile.openstreetmap.org/$z/$wrappedTx/$ty.png';
-        final fallbackUrl = 'https://basemaps.cartocdn.com/rastertiles/voyager/$z/$wrappedTx/$ty.png';
+        final subdomains = ['a', 'b', 'c'];
+        final sub = subdomains[(tx.abs() + ty.abs()) % 3];
+        final url = 'https://tile.openstreetmap.de/$z/$wrappedTx/$ty.png';
+        final fallbackUrl = 'https://$sub.tile.openstreetmap.fr/osmfr/$z/$wrappedTx/$ty.png';
 
         tileWidgets.add(
           Positioned(
@@ -593,10 +595,16 @@ class _OsmTileLayer extends StatelessWidget {
             height: tileSize,
             child: Image.network(
               url,
+              headers: const {
+                'User-Agent': 'WingCaregiverApp/1.0 (com.example.caregiver_app)',
+              },
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Image.network(
                   fallbackUrl,
+                  headers: const {
+                    'User-Agent': 'WingCaregiverApp/1.0 (com.example.caregiver_app)',
+                  },
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(

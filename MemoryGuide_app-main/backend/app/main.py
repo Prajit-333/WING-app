@@ -46,7 +46,7 @@ cors_kwargs: dict = {
     "allow_origins": settings.cors_origin_list,
     "allow_credentials": True,
     "allow_methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    "allow_headers": ["Authorization", "Content-Type"],
+    "allow_headers": ["Authorization", "Content-Type", "Accept", "Cache-Control"],
 }
 if not settings.is_production:
     cors_kwargs["allow_origin_regex"] = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
@@ -61,7 +61,7 @@ def health() -> dict:
     return {"success": True, "data": {"status": "ok"}, "message": "Service is healthy"}
 
 
-@app.get("/ready")
+@app.api_route("/ready", methods=["GET", "HEAD"])
 def ready() -> JSONResponse:
     try:
         db = SessionLocal()
@@ -69,9 +69,18 @@ def ready() -> JSONResponse:
             db.execute(text("SELECT 1"))
         finally:
             db.close()
+
         return JSONResponse(
-            {"success": True, "data": {"status": "ready", "database": "connected"}, "message": "Ready"}
+            {
+                "success": True,
+                "data": {
+                    "status": "ready",
+                    "database": "connected"
+                },
+                "message": "Ready"
+            }
         )
+
     except SQLAlchemyError:
         return JSONResponse(
             status_code=503,
